@@ -1,0 +1,75 @@
+name: Sign KeyfR-LA FOSS APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Successful build run ID containing the foss-apk artifact
+        required: true
+        default: '52317996529'
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  sign:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download unsigned FOSS APK artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: foss-apk
+          path: unsigned
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: ${{ inputs.run_id }}
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install apksigner
+        run: sdkmanager "build-tools;37.0.0"
+
+      - name: Sign and verify APKs
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          : "${ANDROID_KEYSTORE_BASE64:?Missing ANDROID_KEYSTORE_BASE64 secret}"
+          : "${ANDROID_KEYSTORE_PASSWORD:?Missing ANDROID_KEYSTORE_PASSWORD secret}"
+          : "${ANDROID_KEY_ALIAS:?Missing ANDROID_KEY_ALIAS secret}"
+          : "${ANDROID_KEY_PASSWORD:?Missing ANDROID_KEY_PASSWORD secret}"
+
+          KEYSTORE="$RUNNER_TEMP/keyfr-release.jks"
+          trap 'rm -f "$KEYSTORE"' EXIT
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '\r\n ' | base64 --decode > "$KEYSTORE"
+          test -s "$KEYSTORE"
+
+          mkdir -p signed
+          mapfile -d '' APK_FILES < <(find unsigned -type f -name '*.apk' -print0)
+          if [ "${#APK_FILES[@]}" -eq 0 ]; then
+            echo "No APK files found in the downloaded artifact."
+            exit 1
+          fi
+
+          for APK in "${APK_FILES[@]}"; do
+            OUT="signed/$(basename "$APK")"
+            "$ANDROID_HOME/build-tools/37.0.0/apksigner" sign \
+              --ks "$KEYSTORE" \
+              --ks-key-alias "$ANDROID_KEY_ALIAS" \
+              --ks-pass env:ANDROID_KEYSTORE_PASSWORD \
+              --key-pass env:ANDROID_KEY_PASSWORD \
+              --out "$OUT" "$APK"
+            "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --verbose --print-certs "$OUT"
+          done
+
+      - name: Upload signed FOSS APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: signed-foss-apk
+          path: signed/*.apk
+          if-no-files-found: error
