@@ -25,11 +25,15 @@ jobs:
           repository: ${{ github.repository }}
           run-id: ${{ inputs.run_id }}
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Install apksigner
-        run: sdkmanager "build-tools;37.0.0"
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
+          test -x "$SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses >/dev/null
+          "$SDKMANAGER" --install "build-tools;37.0.0"
+          echo "$ANDROID_HOME/build-tools/37.0.0" >> "$GITHUB_PATH"
 
       - name: Sign and verify APKs
         env:
