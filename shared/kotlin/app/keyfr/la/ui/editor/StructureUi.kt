@@ -461,14 +461,15 @@ internal fun MultiBar(state: EditorState, modifier: Modifier) {
         val (grows, ends) = shifts
         BarButton(PanelIcons.TrimRight, stringResource(if (grows) R.string.a11y_extend_end else R.string.a11y_trim_end), Modifier.width(cell).fillMaxHeight(), ends) { state.endChosenAtPlayhead() }
         Spacer(Modifier.weight(1f))
+        val transitionUnavailableMessage = stringResource(when {
+            layers.size > 2 -> R.string.multi_no_cut
+            layers.size != 2 -> R.string.transition_needs_two
+            layers.any { !it.canAnimate } -> R.string.transition_needs_visual
+            else -> R.string.transition_needs_order
+        })
         BarButton(ChromeIcons.Transition, stringResource(R.string.transition_add_between), Modifier.width(cell).fillMaxHeight().alpha(if (cuts.isNotEmpty()) 1f else DimAlpha)) {
             if (cuts.isNotEmpty()) { state.playing = false; transition = cuts }
-            else Toast.makeText(context, context.getString(when {
-                layers.size > 2 -> R.string.multi_no_cut
-                layers.size != 2 -> R.string.transition_needs_two
-                layers.any { !it.canAnimate } -> R.string.transition_needs_visual
-                else -> R.string.transition_needs_order
-            }), Toast.LENGTH_LONG).show()
+            else Toast.makeText(context, transitionUnavailableMessage, Toast.LENGTH_LONG).show()
         }
         Spacer(Modifier.weight(1f))
         BarButton(SelectionIcons.Align[0], stringResource(R.string.structure_align_starts), Modifier.width(cell * 0.9f).fillMaxHeight(), layers.size > 1) { state.alignClipTimes(0) }

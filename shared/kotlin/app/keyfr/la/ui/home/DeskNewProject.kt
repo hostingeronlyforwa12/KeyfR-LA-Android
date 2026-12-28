@@ -74,7 +74,9 @@ internal fun DeskNewProject(
     onClose: () -> Unit, onOpen: (String) -> Unit,
 ) {
     val context = LocalContext.current
-    val form = remember(opening) { Form(settings.newProject, existingTitles, DefaultNames(context), initialElement) }
+    val projectNamePattern = stringResource(R.string.newproject_default_project, "\u0000")
+    val defaultAssetName = stringResource(R.string.newproject_default_asset)
+    val form = remember(opening, projectNamePattern, defaultAssetName) { Form(settings.newProject, existingTitles, DefaultNames(projectNamePattern, defaultAssetName), initialElement) }
     val scope = rememberCoroutineScope()
     var creating by remember { mutableStateOf(false) }
     val create: () -> Unit = create@{

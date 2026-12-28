@@ -295,14 +295,14 @@ internal object Marquee {
     }
 }
 
-internal class DefaultNames(private val context: Context) {
-    private val numbered = context.getString(R.string.newproject_default_project, "\u0000").split('\u0000', limit = 2)
+internal class DefaultNames(projectPattern: String, private val assetName: String) {
+    private val numbered = projectPattern.split('\u0000', limit = 2)
     private val pattern = Regex(Regex.escape(numbered[0]) + """(\d+)""" + Regex.escape(numbered.getOrElse(1) { "" }))
 
     fun of(element: Boolean, titles: List<String>): String {
-        if (element) return context.getString(R.string.newproject_default_asset)
+        if (element) return assetName
         val highest = titles.mapNotNull { pattern.matchEntire(it)?.groupValues?.get(1)?.toIntOrNull() }.maxOrNull()
-        return context.getString(R.string.newproject_default_project, ((highest ?: titles.size) + 1).toString())
+        return numbered[0] + ((highest ?: titles.size) + 1).toString() + numbered.getOrElse(1) { "" }
     }
 }
 
@@ -318,7 +318,12 @@ fun NewProjectSheet(
 ) {
     BackHandler(onBack = onClose)
     val context = LocalContext.current
-    val form = remember(opening) { Form(settings.newProject, existingTitles, DefaultNames(context), initialElement) }
+    val projectNamePattern = stringResource(R.string.newproject_default_project, "\u0000")
+    val defaultAssetName = stringResource(R.string.newproject_default_asset)
+    val createFailedMessage = stringResource(R.string.home_create_project_failed)
+    val form = remember(opening, projectNamePattern, defaultAssetName) {
+        Form(settings.newProject, existingTitles, DefaultNames(projectNamePattern, defaultAssetName), initialElement)
+    }
     val scope = rememberCoroutineScope()
     var creating by remember { mutableStateOf(false) }
     val card = app.keyfr.la.ui.editor.LocalTablet.current
@@ -335,7 +340,7 @@ fun NewProjectSheet(
                 creating = false
                 throw e
             } catch (e: Exception) {
-                Toast.makeText(context, context.getString(R.string.home_create_project_failed), Toast.LENGTH_LONG).show()
+                Toast.makeText(context, createFailedMessage, Toast.LENGTH_LONG).show()
                 creating = false
                 return@launch
             }
@@ -880,6 +885,7 @@ internal fun SizeNameDialog(title: String, initial: String, dark: Boolean, onDis
 @Composable
 internal fun FromImageChips(form: Form, height: androidx.compose.ui.unit.Dp = 44.dp, shape: androidx.compose.ui.graphics.Shape = FieldShape) {
     val context = LocalContext.current
+    val unreadableImageMessage = stringResource(R.string.newproject_image_unreadable)
     val scope = rememberCoroutineScope()
     val picker = app.keyfr.la.platform.rememberLauncherForActivityResult(app.keyfr.la.platform.ActivityResultContracts.OpenDocument()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
@@ -893,7 +899,7 @@ internal fun FromImageChips(form: Form, height: androidx.compose.ui.unit.Dp = 44
                     }
                 }.getOrNull()
             }
-            if (size == null) Toast.makeText(context, context.getString(R.string.newproject_image_unreadable), Toast.LENGTH_LONG).show()
+            if (size == null) Toast.makeText(context, unreadableImageMessage, Toast.LENGTH_LONG).show()
             else form.fromImage(uri, size.first, size.second)
         }
     }

@@ -39,7 +39,7 @@ import java.time.ZoneOffset
 import app.keyfr.la.ui.editor.matchesSearch
 
 private val COMMUNITY_OWNER = HOME_PAGE.removePrefix("https://github.com/").substringBefore('/')
-val COMMUNITY_RAW = "https://raw.githubusercontent.com/$COMMUNITY_OWNER/AbsentMotion-Community/main/"
+val COMMUNITY_RAW = "https://raw.githubusercontent.com/$COMMUNITY_OWNER/KeyfR-LA-Android-Community/main/"
 
 private const val INDEX_MAX_BYTES = 4L shl 20
 private const val THUMB_MAX_BYTES = 4L shl 20
@@ -68,7 +68,7 @@ private val PATH_REGEX = Regex("^[A-Za-z0-9._/-]+$")
 
 internal object CommunitySource : UpdateSource {
     private const val HOST = "raw.githubusercontent.com"
-    private val PREFIX = "/${COMMUNITY_OWNER.lowercase(Locale.ROOT)}/absentmotion-community/main/"
+    private val PREFIX = "/${COMMUNITY_OWNER.lowercase(Locale.ROOT)}/keyfr-la-android-community/main/"
 
     override val releases: String = COMMUNITY_RAW
 
@@ -95,7 +95,7 @@ internal object CommunitySource : UpdateSource {
 }
 
 internal object CommunityReleaseSource : UpdateSource {
-    private val repository = "$COMMUNITY_OWNER/AbsentMotion-Community"
+    private val repository = "$COMMUNITY_OWNER/KeyfR-LA-Android-Community"
     private val releasePath = "/$repository/releases/download/$COMMUNITY_RELEASE/"
     override val releases = "https://api.github.com/repos/$repository/releases/tags/$COMMUNITY_RELEASE"
 
