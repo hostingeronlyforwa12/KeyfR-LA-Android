@@ -1189,7 +1189,6 @@ private fun EmptyState(element: Boolean, onRecentlyDeleted: (() -> Unit)?) {
                 Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 32.dp, vertical = 16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                EmptyProjectsArt()
                 Spacer(Modifier.height(18.dp))
                 Text(stringResource(R.string.home_empty_projects), color = Am.Navy, fontSize = 24.sp, lineHeight = 31.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
                 Text(stringResource(R.string.home_empty_projects_body), Modifier.padding(top = 6.dp).widthIn(max = 320.dp), color = Am.HomeMid, fontSize = 16.sp, lineHeight = 22.sp, textAlign = TextAlign.Center)
