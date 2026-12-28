@@ -6,7 +6,7 @@ on:
       run_id:
         description: Successful build run ID containing the foss-apk artifact
         required: true
-        default: '52317996529'
+        default: '52330315204'
 
 permissions:
   actions: read
