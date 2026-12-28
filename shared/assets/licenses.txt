@@ -4383,7 +4383,7 @@ Every icon in AbsentMotion is either taken from an open icon set whose licence a
 
 How the Lucide shapes were used: the SVG shapes (path, circle, rect, line) were joined into one path-data string on the same 24 unit grid, written with absolute commands, and tinted and stroked by the app (round caps and joins, 1.2 to 2.5 dp strokes depending on the icon). Where the Notes column says "scaled" or "mirrored" the shape was scaled about the grid centre or flipped left to right; nothing else about the geometry was changed. "Moved" means shifted to sit inside the icon's own viewport (for example a 32 dp speaker). The path strings themselves live in the *Icons.kt files.
 
-The launcher icon is an own drawing, made by tools/icon/make_icon.py (source of the mark: tools/icon/mark.svg). The same script draws the rounded app icons (corners at 22% of the size, like the logo inside the app) for Windows, the site, the store listing and the README; the macOS and Linux icons keep their own padded frame.
+The KeyfR-LA launcher and in-app brand marks use the K/filmstrip artwork in branding/keyfr-la-icon-1024.png. Android uses this artwork for the adaptive foreground and in-app logo, plus a vector monochrome K mark for themed icons.
 
 COUNTS
 ------
@@ -4400,8 +4400,8 @@ COUNTS
 LAUNCHER ICON
 -------------
 
-- adaptive icon mark (own drawing (tools/icon/make_icon.py)) - Apache-2.0 (own) - android/src/main/res/drawable/ic_launcher_foreground.xml
-- flat colour #FF5A36 (own) - Apache-2.0 (own) - android/src/main/res/drawable/ic_launcher_background.xml
+- adaptive icon mark (KeyfR-LA K/filmstrip artwork) - project branding - android/src/main/res/drawable-nodpi/ic_launcher_foreground.png
+- midnight navy background (KeyfR-LA brand palette) - project branding - android/src/main/res/drawable/ic_launcher_background.xml
 - the mark on its background (own drawing) - Apache-2.0 (own) - tools/icon/mark.svg
 
 ICONS

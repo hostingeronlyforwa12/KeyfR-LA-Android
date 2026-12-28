@@ -6,12 +6,12 @@ files=${2:-$root/build/ab/files}
 results=${3:-$root/build/ab}
 export ANDROID_SERIAL=$serial
 adb=(adb -s "$serial")
-pkg=app.absentmotion
+pkg=app.keyfr.la
 data=/sdcard/Android/data/$pkg/files
 [ -d "$files" ] || { echo "no file set in $files: make it with tools/ab_files.sh $files <windows media samples>"; exit 1; }
 mkdir -p "$results"
 if [ -z "${AB_NO_BUILD:-}" ]; then
-  (cd "$root" && ./gradlew -q :app:assembleFossDebug)
+  (cd "$root" && sh ./gradlew -q :app:assembleFossDebug)
   cp "$root/android/build/outputs/apk/foss/debug/app-foss-debug.apk" "$results/app.apk"
 fi
 "${adb[@]}" install -r -t "$results/app.apk" >/dev/null

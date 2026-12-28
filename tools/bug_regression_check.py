@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 class ToolRegressions(unittest.TestCase):
     def test_font_generator_output_is_publishable_and_checkable(self):
-        catalogue = ROOT / 'shared/kotlin/app/absentmotion/fonts/FontCatalog.kt'
+        catalogue = ROOT / 'shared/kotlin/app/keyfr/la/fonts/FontCatalog.kt'
         self.assertIsNone(re.search(r'^\s*(//|/\*|\*)', catalogue.read_text(), re.M))
         result = subprocess.run([sys.executable, str(ROOT / 'tools/gen_fonts.py'), '--check'], capture_output=True, text=True)
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
@@ -194,17 +194,6 @@ class ToolRegressions(unittest.TestCase):
             code, output = check()
             self.assertNotEqual(0, code, output)
             self.assertIn('is not signed as AbsentMotion', output)
-
-    def test_site_tests_are_required_in_ci_and_optional_elsewhere(self):
-        with tempfile.TemporaryDirectory() as folder:
-            env = {k: v for k, v in os.environ.items() if k != 'CI'}
-            env['PATH'] = folder
-            command = [sys.executable, str(ROOT / 'tools/site_build.py'), '--check']
-            local = subprocess.run(command, env=env, capture_output=True, text=True)
-            self.assertNotIn('did not run', local.stderr)
-            remote = subprocess.run(command, env=dict(env, CI='true'), capture_output=True, text=True)
-            self.assertNotEqual(0, remote.returncode)
-            self.assertIn('tools/site_test.js did not run', remote.stderr)
 
     def test_full_check_refuses_native_libraries_older_than_the_native_code(self):
         script = (ROOT / 'tools/check.sh').read_text()

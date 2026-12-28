@@ -60,9 +60,9 @@ jobs:
           rm -rf third_party/whisper.cpp/models third_party/whisper.cpp/examples third_party/whisper.cpp/bindings third_party/ncnn/examples third_party/ncnn/benchmark third_party/ncnn/python third_party/ncnn/images
           echo 'org.gradle.java.home=/usr/lib/jvm/java-21-openjdk-amd64' >> gradle.properties
       - name: Build Skia
-        run: tools/build_skia.sh
+        run: sh tools/build_skia.sh
       - name: Build the foss APK
-        run: ./gradlew :app:assembleFossRelease --no-daemon
+        run: sh ./gradlew :app:assembleFossRelease --no-daemon
       - name: Check unsigned APK packaging
         run: python3 tools/apk_check.py --unsigned android/build/outputs/apk/foss/release/*.apk
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -109,10 +109,10 @@ jobs:
           echo 'org.gradle.java.home=/usr/lib/jvm/java-21-openjdk-amd64' >> gradle.properties
       - name: Build Skia for Android 8
         run: |
-          tools/build_skia.sh compat
-          tools/build_skia.sh compat32
+          sh tools/build_skia.sh compat
+          sh tools/build_skia.sh compat32
       - name: Build the compat APKs
-        run: ./gradlew :app:assembleCompatRelease :app:assembleCompat32Release --no-daemon
+        run: sh ./gradlew :app:assembleCompatRelease :app:assembleCompat32Release --no-daemon
       - name: Check unsigned APK packaging
         run: python3 tools/apk_check.py --unsigned android/build/outputs/apk/compat/release/*.apk android/build/outputs/apk/compat32/release/*.apk
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -163,11 +163,11 @@ jobs:
           echo 'org.gradle.java.home=/usr/lib/jvm/java-21-openjdk-amd64' >> gradle.properties
       - name: Build Skia for x86_64
         run: |
-          tools/build_skia.sh x64
-          tools/build_skia.sh compat-x64
+          sh tools/build_skia.sh x64
+          sh tools/build_skia.sh compat-x64
       - name: Build the x86_64 APKs
         run: |
-          ./gradlew -PamAbi=x86_64 :app:assembleFossRelease :app:assembleCompatRelease --no-daemon
+          sh ./gradlew -PamAbi=x86_64 :app:assembleFossRelease :app:assembleCompatRelease --no-daemon
           for apk in android/build/outputs/apk/foss/release/*.apk android/build/outputs/apk/compat/release/*.apk; do mv "$apk" "${apk%-release*}-x86_64-release${apk##*-release}"; done
       - name: Check unsigned APK packaging
         run: python3 tools/apk_check.py --unsigned android/build/outputs/apk/foss/release/*.apk android/build/outputs/apk/compat/release/*.apk
@@ -199,6 +199,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           ref: ${{ inputs.verify_ref || '' }}
+          submodules: recursive
       - name: Show the checked out source
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
@@ -257,10 +258,10 @@ jobs:
       - name: Compat unit tests
         id: compat
         if: ${{ !cancelled() && (steps.quick.outcome == 'success' || (inputs.diagnostic && steps.quick.outcome == 'failure')) }}
-        run: ./gradlew :app:testCompatDebugUnitTest -q
+        run: sh ./gradlew :app:testCompatDebugUnitTest -q
       - name: Lint of both builds
         if: ${{ !cancelled() && (steps.compat.outcome == 'success' || steps.compat.outcome == 'failure') }}
-        run: ./gradlew :app:lintFossDebug :app:lintCompatDebug -q
+        run: sh ./gradlew :app:lintFossDebug :app:lintCompatDebug -q
       - name: Failed unit tests
         if: ${{ !cancelled() }}
         run: python3 /tmp/test_failures.py android/build/test-results
@@ -274,7 +275,7 @@ jobs:
           status=0
           i=1
           while [ "$i" -le "$REPEAT" ]; do
-            ./gradlew :app:testCompatDebugUnitTest --rerun -q || status=1
+            sh ./gradlew :app:testCompatDebugUnitTest --rerun -q || status=1
             cp -r android/build/test-results/testCompatDebugUnitTest "build/test-repeats/run-$i"
             python3 /tmp/test_failures.py "build/test-repeats/run-$i" || true
             i=$((i + 1))

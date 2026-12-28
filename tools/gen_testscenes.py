@@ -89,7 +89,7 @@ def text(id, label, start, end, content, font, size, align, wrap, tf, color="#ff
 
 def scene(title, w, h, fps, total, bg, kids, **extra):
     attrs = {"title": title, "width": w, "height": h, "exportWidth": w, "exportHeight": h, "precompose": "dynamicResolution",
-             "bgcolor": bg, "totalTime": total, "fps": fps, "am": "app.absentmotion", "amplatform": "android",
+             "bgcolor": bg, "totalTime": total, "fps": fps, "am": "app.keyfr.la", "amplatform": "android",
              "retime": "freeze", "retimeAdaptFPS": "false"}
     attrs.update(extra)
     return N("scene", attrs, kids)

@@ -11,7 +11,7 @@ printf '== Native libraries: lowest Android version (must be 26)\n'
 python3 tools/api_floor.py "$apk" --min 26 || fail "a native library needs a newer Android than 8"
 
 printf '\n== Lint (NewApi and the rest) at minSdk 26\n'
-./gradlew :app:lintCompatDebug -q >build/compat-lint.log 2>&1 || { grep -E 'Error:' android/build/reports/lint-results-compatDebug.txt | head -40 >&2; fail "lint on the compat build (report: android/build/reports/lint-results-compatDebug.html)"; }
+sh ./gradlew :app:lintCompatDebug -q >build/compat-lint.log 2>&1 || { grep -E 'Error:' android/build/reports/lint-results-compatDebug.txt | head -40 >&2; fail "lint on the compat build (report: android/build/reports/lint-results-compatDebug.html)"; }
 
 printf '\n== Features left out of Compatible are gated\n'
 python3 tools/compat/tier_check.py || fail "a left-out feature is not gated"

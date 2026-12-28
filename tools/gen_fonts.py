@@ -6,7 +6,7 @@ ROOT = Path(__file__).resolve().parent.parent
 URL = "https://fonts.google.com/metadata/fonts"
 RAW = "https://raw.githubusercontent.com/google/fonts/%s/%s"
 COMMIT = "47d54ca1ebb14fd864695f1d39dc734f39017c33"
-OUT = ROOT / "shared/kotlin/app/absentmotion/fonts/FontCatalog.kt"
+OUT = ROOT / "shared/kotlin/app/keyfr/la/fonts/FontCatalog.kt"
 MANIFEST = ROOT / "tools/fonts_manifest.json"
 ASSETS = ROOT / "shared/assets/fonts"
 SOURCES = ROOT / "build/fontsrc"
@@ -294,7 +294,7 @@ def apply_categories(manifest, families):
         entry["category"] = BUILTIN[family].get("category") or CATEGORIES[by_name[family]["category"]]
         entry["popularity"] = by_name[family]["popularity"]
 
-HEADER = '''package app.absentmotion.fonts
+HEADER = '''package app.keyfr.la.fonts
 
 data class FontEntry(val name: FontName, val category: Int, val languages: Set<Int>, val bundled: Boolean = false)
 object FontCatalog {

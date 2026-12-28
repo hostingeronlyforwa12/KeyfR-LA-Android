@@ -39,7 +39,7 @@ version=$(sed -n 's/^versionName=//p' version.properties)
 echo "AbsentMotion $version (versionCode $(sed -n 's/^versionCode=//p' version.properties))"
 
 printf '\n== Quick check before the long builds\n'
-tools/check.sh --quick
+sh tools/check.sh --quick
 
 printf '\n== Playback speed against the last release\n'
 last=$(git tag -l 'v[0-9]*' --sort=-v:refname | grep -vx "v$version" | head -1)
@@ -57,16 +57,16 @@ printf '\n== Android: release APKs (the standard build and the Compatible builds
 [ -x build/sksl_check/sksl_check ] || sh tools/sksl_check/build.sh
 out=build/release/AbsentMotion-$version
 mkdir -p build/release
-./gradlew -PamAbi=x86_64 :app:assembleFossRelease :app:assembleCompatRelease -q
+sh ./gradlew -PamAbi=x86_64 :app:assembleFossRelease :app:assembleCompatRelease -q
 mv android/build/outputs/apk/foss/release/app-foss-release.apk "$out-foss-x86_64.apk"
 mv android/build/outputs/apk/compat/release/app-compat-release.apk "$out-compatible-x86_64.apk"
-./gradlew :app:assembleFossRelease :app:assembleCompatRelease :app:assembleCompat32Release -q
+sh ./gradlew :app:assembleFossRelease :app:assembleCompatRelease :app:assembleCompat32Release -q
 mv android/build/outputs/apk/foss/release/app-foss-release.apk "$out-foss.apk"
 mv android/build/outputs/apk/compat/release/app-compat-release.apk "$out-compatible.apk"
 mv android/build/outputs/apk/compat32/release/app-compat32-release.apk "$out-compatible-32bit.apk"
 
 printf '\n== Full check against the release builds\n'
-tools/check.sh
+sh tools/check.sh
 python3 tools/api_floor.py "$out-compatible.apk" --min 26
 python3 tools/api_floor.py "$out-compatible-32bit.apk" --abi armeabi-v7a --min 26
 python3 tools/api_floor.py "$out-foss-x86_64.apk" --abi x86_64

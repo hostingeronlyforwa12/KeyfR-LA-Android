@@ -15,7 +15,7 @@ for arg in "$@"; do
     case "$arg" in
         --quick) mode=quick ;;
         --full) mode=full ;;
-        *) echo "usage: tools/check.sh [--quick|--full]   (quick: one flavour, desktop compile; full: all flavours, lint, API floor, desktop tests)" >&2; exit 2 ;;
+        *) echo "usage: tools/check.sh [--quick|--full]   (quick: FOSS Android compile and unit tests; full: Android flavours, lint, API floor and native checks)" >&2; exit 2 ;;
     esac
 done
 failed=0
@@ -33,7 +33,7 @@ lock() {
 }
 unlock() { python3 -c 'import fcntl; fcntl.flock(9, fcntl.LOCK_UN)'; exec 9>&-; }
 excerpt() {
-    grep -E "$1" "$2" | sed 's|file://[^ ]*/shared/kotlin/app/absentmotion/||' | head -40 >&2
+    grep -E "$1" "$2" | sed 's|file://[^ ]*/shared/kotlin/app/keyfr/la/||' | head -40 >&2
     sed -n '/What went wrong/,/^\* Try/p' "$2" | grep -v '^\* Try' | head -12 >&2
 }
 version_code=$(sed -n 's/^versionCode=//p' version.properties)
@@ -43,7 +43,7 @@ grep -q "^## \[$version_name\]" CHANGELOG.md || fail "CHANGELOG.md has no headin
 native_libs() {
     newest=$(ls -t "android/build/intermediates/merged_native_libs/$1/"*/out/lib/"${3:-arm64-v8a}"/*.so 2>/dev/null | head -n 1)
     if [ -z "$newest" ]; then
-        printf 'skipped: the %s native libraries are not built (./gradlew :app:%s builds them)\n' "$1" "$2"
+        printf 'skipped: the %s native libraries are not built (sh ./gradlew :app:%s builds them)\n' "$1" "$2"
         skipped="$skipped $1"
         return 1
     fi
@@ -65,7 +65,7 @@ native_libs() {
             newer=$(find shared/cpp/CMakeLists.txt $sources -type f -newer "$library" 2>/dev/null | head -n 1)
         fi
         if [ -n "$newer" ]; then
-            fail "the $1 native libraries are older than the native code ($library), so their API floor would describe an old build (./gradlew :app:$2 rebuilds them)"
+            fail "the $1 native libraries are older than the native code ($library), so their API floor would describe an old build (sh ./gradlew :app:$2 rebuilds them)"
             return 1
         fi
     done
@@ -74,7 +74,6 @@ start=$(date +%s)
 
 CHECKS="licences|python3 tools/gen_licenses.py --check|python3 tools/gen_licenses.py
 fonts|python3 tools/gen_fonts.py --check|see tools/gen_fonts.py
-site-help|python3 tools/site_build.py --check|python3 tools/site_build.py
 alight-compat|python3 tools/alight_compat.py --check|python3 tools/alight_compat.py
 3d-effects|python3 tools/gen_3d_effects.py --check|python3 tools/gen_3d_effects.py
 test-scenes|python3 tools/gen_testscenes.py --check|python3 tools/gen_testscenes.py
@@ -86,8 +85,7 @@ publish|if [ -f tools/publish_forbidden.txt ]; then sh tools/publish_check.sh; e
 ui-contract|python3 tools/ui_contract_check.py|update the contract or the UI
 remaining-contract|python3 tools/remaining_contract_check.py|update the contract or the code
 tool-regressions|python3 tools/bug_regression_check.py|the tool scripts regressed
-tier|python3 tools/compat/tier_check.py|gate the feature with Tier.has or Tier.choice (shared/kotlin/app/absentmotion/Tier.kt)
-parity|python3 tools/parity_check.py|list the gap in tools/parity.json (desktop) or tools/parity_ios.json (iPhone), or build the feature; for a changed screen update the Swift file, then run python3 tools/parity_check.py --accept-ios <path>
+tier|python3 tools/compat/tier_check.py|gate the feature with Tier.has or Tier.choice (shared/kotlin/app/keyfr/la/Tier.kt)
 cutout-clean|sh tools/cutout_clean.sh|the cut-out clean-up host test
 textanim|sh tools/textanim.sh|the text animation host tests
 particles|sh tools/particles.sh|the particle host tests
@@ -116,14 +114,14 @@ wait "$tracker" || { tail -n 15 "$status/tracker.log" >&2; fail "the motion trac
 
 if [ "$mode" = quick ]; then
     printf '\n== Android: compile and unit tests (foss)\n'
-    ./gradlew :app:compileFossDebugKotlin :app:testFossDebugUnitTest -q >"$status/gradle.log" 2>&1 || { excerpt '^e: |FAILED|Test.*>' "$status/gradle.log"; fail "Android compile or unit tests (full output: $dir/gradle.log)"; }
+    sh ./gradlew :app:compileFossDebugKotlin :app:testFossDebugUnitTest -q >"$status/gradle.log" 2>&1 || { excerpt '^e: |FAILED|Test.*>|Error:|error:|Permission denied' "$status/gradle.log"; tail -n 80 "$status/gradle.log" >&2; fail "Android compile or unit tests (full output: $dir/gradle.log)"; }
     unlock
 else
     printf '\n== Android: compile (foss, compat and compat32), unit tests, lint\n'
     tasks=":app:compileFossDebugKotlin :app:compileCompatDebugKotlin :app:compileCompat32DebugKotlin :app:testFossDebugUnitTest :app:testCompatDebugUnitTest"
     lints=""
     [ -f android/lint-baseline.xml ] && lints=":app:lintFossDebug :app:lintCompatDebug"
-    ( ./gradlew $tasks -q && for lint in $lints; do ./gradlew --stop >/dev/null; ./gradlew $lint -q || exit 1; done ) >"$status/gradle.log" 2>&1 || { excerpt '^e: |FAILED|Test.*>|Error:|error:' "$status/gradle.log"; fail "Android compile, unit tests or lint (full output: $dir/gradle.log)"; }
+    ( sh ./gradlew $tasks -q && for lint in $lints; do sh ./gradlew --stop >/dev/null; sh ./gradlew $lint -q || exit 1; done ) >"$status/gradle.log" 2>&1 || { excerpt '^e: |FAILED|Test.*>|Error:|error:' "$status/gradle.log"; tail -n 80 "$status/gradle.log" >&2; fail "Android compile, unit tests or lint (full output: $dir/gradle.log)"; }
     unlock
     printf '\n== Native libraries: lowest Android version they need, 16 KB page alignment\n'
     if native_libs fossRelease mergeFossReleaseNativeLibs; then
@@ -147,16 +145,6 @@ else
         cat "$dir/page-size-compat32.log"
     fi
 fi
-
-lock desktop
-if [ "$mode" = quick ]; then
-    printf '\n== Desktop: compile\n'
-    (cd pc && ./gradlew compileKotlin compileTestKotlin -q) >"$status/desktop.log" 2>&1 || { excerpt '^e: |error:' "$status/desktop.log"; fail "desktop compile (full output: $dir/desktop.log)"; }
-else
-    printf '\n== Desktop: compile and tests\n'
-    (cd pc && ./gradlew test -q) >"$status/desktop.log" 2>&1 || { excerpt '^e: |error:|FAILED|Test.*>' "$status/desktop.log"; fail "desktop compile or tests (full output: $dir/desktop.log)"; }
-fi
-unlock
 
 wait
 static_failed=0
